@@ -11,6 +11,11 @@ const WishlistButton = ({ book }: { book: Book }) => {
 
     const handleAddToWishlist = () => {
 
+        if (wishlist.some((savedBook) => savedBook.bookId === book.bookId)) {
+            toast.info(`"${book.bookName}" is already in your wishlist.`);
+            return;
+        }
+
         setWishlist([...wishlist, book]);
 
         toast.info(`You have added ${book.bookName} to your wishlist`);

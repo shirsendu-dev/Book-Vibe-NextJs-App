@@ -13,6 +13,11 @@ const ReadButton = ({ book }: { book: Book }) => {
 
     const handleReadBook = () => {
 
+        if (readBooks.some((savedBook) => savedBook.bookId === book.bookId)) {
+            toast.info(`"${book.bookName}" is already in your read list.`);
+            return;
+        }
+
         setReadBooks([...readBooks, book]);
 
         toast.success(`You have read ${book.bookName}`);
