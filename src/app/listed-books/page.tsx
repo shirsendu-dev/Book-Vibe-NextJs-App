@@ -6,11 +6,12 @@ import { Book } from "@/types/bookType";
 import BookCard from "@/components/homepage/BookCard";
 import BookListCard from "@/components/listedBooks/BookListCard";
 import { IBookContext } from "@/context/BookContext";
+import { toast } from "react-toastify";
 
 
 const ListedBookPage = () => {
 
-    const { readBooks, wishlist } = useContext(BooksContext);
+    const { readBooks, wishlist, setReadBooks, setWishlist } = useContext(BooksContext);
 
     const [sortBy, setSortBy] = useState<'' | 'rating' | 'pages' | 'year'>('');
 
@@ -34,6 +35,20 @@ const ListedBookPage = () => {
 
     const sortedReadBooks = sortBooks(uniqueReadBooks);
     const sortedWishlistBooks = sortBooks(uniqueWishlistBooks);
+
+    const handleRemoveFromReadBooks = (bookToRemove: Book) => {
+        setReadBooks((previousBooks) =>
+            previousBooks.filter((book) => book.bookId !== bookToRemove.bookId)
+        );
+        toast.info(`Removed "${bookToRemove.bookName}" from your read list.`);
+    };
+
+    const handleRemoveFromWishlist = (bookToRemove: Book) => {
+        setWishlist((previousBooks) =>
+            previousBooks.filter((book) => book.bookId !== bookToRemove.bookId)
+        );
+        toast.info(`Removed "${bookToRemove.bookName}" from your wishlist.`);
+    };
 
 
     return (
@@ -70,7 +85,7 @@ const ListedBookPage = () => {
 
                         {sortedReadBooks.length > 0 ?
                             sortedReadBooks.map((book: Book) => {
-                                return <BookListCard key={book.bookId} book={book}></BookListCard>;
+                                return <BookListCard key={book.bookId} book={book} onRemove={() => handleRemoveFromReadBooks(book)} removeAriaLabel={`Remove ${book.bookName} from read list`}></BookListCard>;
                             }) : (
                                 <h4>No read book found...</h4>
                             )
@@ -82,7 +97,7 @@ const ListedBookPage = () => {
 
                         {sortedWishlistBooks.length > 0 ?
                             sortedWishlistBooks.map((book: Book) => {
-                                return <BookListCard key={book.bookId} book={book}></BookListCard>;
+                                return <BookListCard key={book.bookId} book={book} onRemove={() => handleRemoveFromWishlist(book)} removeAriaLabel={`Remove ${book.bookName} from wishlist`}></BookListCard>;
                             }) : (
                                 <h4>No wishlist book found...</h4>
                             )

@@ -2,7 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { Book } from "@/types/bookType";
 
-const BookListCard = ({ book }: { book: Book }) => {
+const BookListCard = ({
+    book,
+    onRemove,
+    removeAriaLabel,
+}: {
+    book: Book;
+    onRemove?: () => void;
+    removeAriaLabel?: string;
+}) => {
     const {
         bookId,
         bookName,
@@ -17,7 +25,31 @@ const BookListCard = ({ book }: { book: Book }) => {
     } = book;
 
     return (
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-10 transition duration-300 hover:shadow-lg">
+        <div className="relative rounded-2xl border border-gray-200 bg-white p-5 space-y-10 transition duration-300 hover:shadow-lg">
+            {onRemove && (
+                <button
+                    type="button"
+                    onClick={onRemove}
+                    aria-label={removeAriaLabel ?? `Remove ${bookName} from list`}
+                    title="Remove from list"
+                    className="absolute right-3 top-3 z-10 cursor-pointer rounded-full border border-gray-200 bg-white p-1.5 text-gray-400 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-red-500"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="size-4"
+                        aria-hidden="true"
+                    >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            )}
             <div className="flex flex-col gap-6 sm:flex-row">
 
                 {/* Book Image */}
@@ -32,7 +64,7 @@ const BookListCard = ({ book }: { book: Book }) => {
                 </div>
 
                 {/* Content */}
-                <div className="flex flex-1 flex-col justify-between">
+                <div className={`flex flex-1 flex-col justify-between ${onRemove ? 'pr-8 sm:pr-10' : ''}`}>
 
                     {/* Top */}
                     <div>
