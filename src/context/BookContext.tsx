@@ -1,7 +1,7 @@
 'use client';
 
 import { Book } from '@/types/bookType';
-import React, { createContext, ReactNode, useSyncExternalStore } from 'react';
+import React, { createContext, ReactNode, useEffect, useSyncExternalStore } from 'react';
 
 export interface IBookContext {
     readBooks: Book[];
@@ -30,7 +30,7 @@ const EMPTY_BOOKS_STATE: BooksState = { readBooks: [], wishlist: [] };
 // A book (by bookId) must never appear twice in the same list. Applied on
 // load and on every write, so duplicates stored by older builds are
 // cleaned up instead of being rendered (and re-persisted) forever.
-const dedupeBooksById = (books: Book[]): Book[] => {
+export const dedupeBooksById = (books: Book[]): Book[] => {
     const seenBookIds = new Set<number>();
     return books.filter((book) => {
         if (seenBookIds.has(book.bookId)) return false;
@@ -117,6 +117,32 @@ const BooksProvider = ({ children }: { children: ReactNode }) => {
         getStoredBooksSnapshot,
         getServerBooksSnapshot
     );
+
+    // Self-heal on mount: if an older build stored duplicates, rewrite
+    // storage cleaned (loads already dedupe for display; this also fixes
+    // the raw stored data itself).
+    useEffect(() => {
+        try {
+            const rawValue = window.localStorage.getItem(BOOKS_STORAGE_KEY);
+            if (!rawValue) return;
+            const parsedBooks = JSON.parse(rawValue) as Partial<BooksState>;
+            if (!Array.isArray(parsedBooks.readBooks) || !Array.isArray(parsedBooks.wishlist)) return;
+            const cleanedBooks: BooksState = {
+                readBooks: dedupeBooksById(parsedBooks.readBooks),
+                wishlist: dedupeBooksById(parsedBooks.wishlist),
+            };
+            const hasDuplicates =
+                cleanedBooks.readBooks.length !== parsedBooks.readBooks.length ||
+                cleanedBooks.wishlist.length !== parsedBooks.wishlist.length;
+            if (!hasDuplicates) return;
+            const cleanedRawValue = JSON.stringify(cleanedBooks);
+            window.localStorage.setItem(BOOKS_STORAGE_KEY, cleanedRawValue);
+            cachedRawValue = cleanedRawValue;
+            cachedSnapshot = cleanedBooks;
+        } catch {
+            return;
+        }
+    }, []);
 
     const setReadBooks: React.Dispatch<React.SetStateAction<Book[]>> = (action) => {
         updateStoredBooks((previousBooks) => ({

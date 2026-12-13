@@ -11,6 +11,8 @@ const ReadButton = ({ book }: { book: Book }) => {
 
     const {readBooks, setReadBooks} = useContext(BooksContext);
 
+    const isAlreadyRead = readBooks.some((savedBook) => savedBook.bookId === book.bookId);
+
     const handleReadBook = () => {
 
         if (readBooks.some((savedBook) => savedBook.bookId === book.bookId)) {
@@ -24,11 +26,12 @@ const ReadButton = ({ book }: { book: Book }) => {
 
     }
     return (
-        <button 
-        className="rounded-lg border border-[#131313]/30 px-7 py-3 font-medium text-[#131313] transition hover:border-[#23BE0A] hover:text-[#23BE0A] cursor-pointer" 
+        <button
+        disabled={isAlreadyRead}
+        className="rounded-lg border border-[#131313]/30 px-7 py-3 font-medium text-[#131313] transition hover:border-[#23BE0A] hover:text-[#23BE0A] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-[#131313]/30 disabled:hover:text-[#131313]"
         onClick={() => handleReadBook()}
-        > 
-        Read Book
+        >
+        {isAlreadyRead ? 'Already Read' : 'Read Book'}
         </button>
     );
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { BooksContext } from '@/context/BookContext';
+import { BooksContext, dedupeBooksById } from '@/context/BookContext';
 import { Book } from '@/types/bookType';
 import React, { useContext } from 'react';
 
@@ -56,7 +56,9 @@ const PagesReadPage = () => {
 
     const { readBooks } = useContext(BooksContext);
 
-    const data = readBooks.map((book: Book, index: number) => {
+    const uniqueReadBooks = dedupeBooksById(readBooks);
+
+    const data = uniqueReadBooks.map((book: Book, index: number) => {
         return {
             name: book.bookName,
             uv: book.totalPages,
@@ -77,7 +79,7 @@ const PagesReadPage = () => {
 
                 {/* Bar Chart */}
                 <div className='flex flex-row justify-center bg-gray-200 px-5 py-15 rounded-2xl'>
-                   { readBooks.length > 0 ?
+                   { uniqueReadBooks.length > 0 ?
                     (<BarChart
                         style={{ width: '100%', maxWidth: '700px', maxHeight: '70vh', aspectRatio: 1.618 }}
                         responsive 

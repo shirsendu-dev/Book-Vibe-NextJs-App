@@ -1,6 +1,6 @@
 'use client';
 
-import { BooksContext } from "@/context/BookContext";
+import { BooksContext, dedupeBooksById } from "@/context/BookContext";
 import { useContext, useState } from "react";
 import { Book } from "@/types/bookType";
 import BookCard from "@/components/homepage/BookCard";
@@ -28,8 +28,12 @@ const ListedBookPage = () => {
         return sortedBooks;
     }
 
-    const sortedReadBooks = sortBooks(readBooks);
-    const sortedWishlistBooks = sortBooks(wishlist);
+    // Never render the same book twice, whatever state reaches this page.
+    const uniqueReadBooks = dedupeBooksById(readBooks);
+    const uniqueWishlistBooks = dedupeBooksById(wishlist);
+
+    const sortedReadBooks = sortBooks(uniqueReadBooks);
+    const sortedWishlistBooks = sortBooks(uniqueWishlistBooks);
 
 
     return (
@@ -61,7 +65,7 @@ const ListedBookPage = () => {
 
                 {/* name of each tab group should be unique */}
                 <div className="tabs tabs-lift">
-                    <input type="radio" name="my_tabs_3" className="tab font-medium" aria-label={`Read Books ( ${readBooks.length} )`} defaultChecked />
+                    <input type="radio" name="my_tabs_3" className="tab font-medium" aria-label={`Read Books ( ${uniqueReadBooks.length} )`} defaultChecked />
                     <div className="tab-content bg-base-100 border-base-300 p-6">
 
                         {sortedReadBooks.length > 0 ?
@@ -73,7 +77,7 @@ const ListedBookPage = () => {
                         }
                     </div>
 
-                    <input type="radio" name="my_tabs_3" className="tab font-medium" aria-label={`Wishlist Books ( ${wishlist.length} )`} defaultChecked />
+                    <input type="radio" name="my_tabs_3" className="tab font-medium" aria-label={`Wishlist Books ( ${uniqueWishlistBooks.length} )`} defaultChecked />
                     <div className="tab-content bg-base-100 border-base-300 p-6">
 
                         {sortedWishlistBooks.length > 0 ?

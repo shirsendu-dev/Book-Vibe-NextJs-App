@@ -35,7 +35,7 @@ Source is static `public/booksData.json` (9 books; shape = `Book` in `src/types/
 ## State behaviour
 
 - `readBooks`/`wishlist` in `BookContext` persist to `localStorage` under key `book-vibe-books` (via a `useSyncExternalStore` store in `src/context/BookContext.tsx`) — they survive refresh but are per-browser/per-origin only (localhost ≠ 127.0.0.1 storage), with no API sync; clearing site data resets them. `next.config.ts` sets `allowedDevOrigins: ['127.0.0.1']` so dev also hydrates at that origin.
-- Duplicates are prevented per list: `ReadButton`/`WishlistButton` guard by `bookId` with an info toast, and `BookContext` dedupes by `bookId` on load and write (cleaning any duplicates stored by older builds). The same book can still be in both the read and wishlist lists.
+- Duplicates are prevented per list at every layer: `ReadButton`/`WishlistButton` disable (labelled "Already …") once a book is added, `BookContext` dedupes by `bookId` on load/write and self-heals stored duplicates on mount, and Listed Books / Pages to Read dedupe before rendering. The same book can still be in both the read and wishlist lists.
 
 ## Next 16 specifics & traps
 
